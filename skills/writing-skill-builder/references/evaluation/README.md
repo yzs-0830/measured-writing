@@ -19,6 +19,7 @@
    3. 把 `T*_answers.md` 的**內容**貼進給寫手的訊息，請它做第二步，畫地圖。寫手不讀其他檔案，所以要貼內容，不要給路徑。
    4. 傳訊息給同一個模擬者代理，請它讀 `sim_map_T*.txt`，審地圖。
    5. 把 `T*_map_reply.md` 的內容貼給寫手，請它做第三步，寫全文。
+   - 不要把這五步併成一步，叫寫手一次交出選擇題、地圖與文章：這種寫法在 Sonnet 上可能被安全機制擋下（錯誤訊息含 `reasoning_extraction`）。萬一中途被擋，改回一問一答；仍然被擋，改用 Opus，或該題改測直接生成（見 `../guide.md` 第五節）。
 3. **直接生成**（每題）：開一個寫手代理，讀 `writer_direct_T*.txt`。
 4. **匿名**：`python3 blind.py <outdir> T1 <outdir>/T1.txt <outdir>/T1_direct.txt 思考生成 直接生成`。
 5. **評審**：每題的評審各開一個代理，讀 `judge/prompt_T*_j*.txt`。

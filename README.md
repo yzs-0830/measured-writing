@@ -1,6 +1,6 @@
 # measured-writing：有分寸的寫作 skill
 
-> **English summary.** Two Claude Code skills for Traditional Chinese writing. `measured-prose` is a ready-to-use skill for evidence-driven academic and essay prose. `writing-skill-builder` guides an AI agent to build a personal writing skill from a user's own essays, then keep correcting it from the user's edits. Both share one design: a **thinking** layer (what to argue and how strongly, confirmed with the user through multiple-choice questions and a "thinking map" before drafting), a **taste** layer (sentence rhythm, register, stance), and a **calibration** layer (checking rhythm against real samples), combined into four modes. In a blind comparison of five tasks, ten model judges all preferred drafts written in the thinking mode over direct drafts (mean 7.0 vs 4.1 out of 10), with the caveats listed below.
+> **English summary.** Three Claude Code skills for Traditional Chinese writing. `measured-prose` is a ready-to-use skill for evidence-driven academic and essay prose. `writing-skill-builder` guides an AI agent to build a personal writing skill from a user's own essays, then keep correcting it from the user's edits. `measured-debate` spins the thinking layer off into a pre-writing debate partner that tests an idea from five perspectives and hands a settled position to the writing skill. The two writing skills share one design: a **thinking** layer (what to argue and how strongly, confirmed with the user through multiple-choice questions and a "thinking map" before drafting), a **taste** layer (sentence rhythm, register, stance), and a **calibration** layer (checking rhythm against real samples), combined into four modes. In a blind comparison of five tasks, ten model judges all preferred drafts written in the thinking mode over direct drafts (mean 7.0 vs 4.1 out of 10), with the caveats listed below.
 
 這個 repo 收錄三份 Claude Code skill。前兩份的目的是讓 AI 寫出有邏輯、有證據意識、不帶 AI 腔的繁體中文；第三份把其中的思考層單獨抽出來，做成寫作之前的辯論。
 
@@ -48,7 +48,7 @@ cp -R skills/measured-debate ~/.claude/skills/
 **選路線 B 之前請先知道：**
 - **時間**：自己建一份通常要三到五天，甚至更久，依你要涵蓋的文體多寡而定，多半會分成好幾次對話。
 - **材料**：至少十篇你自己寫的文章，不能是 AI 寫的或 AI 潤過的；每一輪都要看稿、修改或回答選擇題。
-- **額度**：驗證時會開多個子代理同時跑測驗，會很快用掉用量額度。builder 每次都會先說明要開幾個，也提供跳過驗證的精簡版。
+- **額度**：驗證時會開多個子代理同時跑測驗，會很快用掉用量額度。builder 每次都會先說明要開幾個，也提供跳過驗證的精簡版。驗證思考生成時要讓寫手與模擬者一問一答，不要叫一個子代理一次交出全部，否則在 Sonnet 上可能被安全機制擋下；處理方式寫在 builder 的指引裡。
 - **急著用**：先裝路線 A 過渡，之後再用 builder 的「校正」流程，把它慢慢改成你自己的。
 
 **適用範圍**：以中文寫作為主，各種文體都可以。路線 B 的思考層以論證文為例，寫小說、散文的作者要依指引換成自己的動作；其他語言還沒驗證過。
@@ -58,6 +58,12 @@ cp -R skills/measured-debate ~/.claude/skills/
 寫作 skill 的盲評裡，思考生成勝過直接生成的差距幾乎都在思考，所以把思考層裡「檢查」的那一半抽出來，做成一份只辯不寫的 skill。它從五個視角看一個想法：問題與落點、證據與推論、位置（站在誰的位置、漏了誰）、框架與斷裂、範圍（特定立場下的推論有沒有被說成普遍），再整合成一句總評與依影響排序的幾點，每點提出一個修正後的主張。
 
 它像一個辯論的對手，只辯想法、不改文字。你反駁時，它只讓被駁倒的那部分；你只是重申，它就守住，並說出什麼證據會讓它改。辯完交一份很短的辯後定案，寫明定下來的主張、還在分歧的地方與只有你能決定的問題，再交給寫作 skill 排骨架、寫成文章。它的重點不是多挑問題。每個視角都附「為反對而反對」的反例，檢查過沒問題就寫「不改」與理由，衝突的意見攤開而不平均。預設一對一，不開子代理；想讓幾個 agent 自己辯出答案時，可以開辯論小組：一個守原主張，三個當反方，開之前會先說明開幾個。它不是你的代言人：你沒想到、聽了也未必同意的角度，只要經得起檢驗就會提。視角是通用的，設定檔只寫你每次一定要它看什麼、你自己已經會問什麼，讓它往你不常去的地方推；`profile.example.md` 是一位作者的範例。
+
+## 示範
+
+同一道討論題（評論「公共自行車成功改變市民通勤習慣」），一份不載入任何指引，一份照 `measured-prose` 的思考生成一問一答寫成，收錄它出的選擇題、使用者的回答、思考地圖與成品，並逐項說明差在哪裡：[examples/demo-public-bike.md](examples/demo-public-bike.md)。
+
+兩篇的大方向一致，差別在細處：沒有指引的版本寫出材料撐不住的推論，結尾自己補了建議，段落之間用「換句話說」「整體而言」串接；measured-prose 先問思考上的分岔、交地圖讓你改方向，先承認實在的正面證據再說它撐不起哪裡，材料的限制在用到時就寫明，結尾用題目的原話回答題目。
 
 ## 設計
 
@@ -86,6 +92,7 @@ cp -R skills/measured-debate ~/.claude/skills/
 - **改成兩層**：SKILL.md 只寫品味的「為什麼」，具體的樣子放進 references，並加上成對的「會這樣寫／不會這樣寫」，以作者的語料實測 AI 腔，而非抄錄通用的清單。這一階段最有用的資料是作者親手改的稿子：在一次潤稿中，模型的句子平均 92 字，作者改完是 62 字，斷句的規則因此整個重寫。
 - **加上思考層**：品味層解決了「怎麼說」，卻管不到「說什麼」，模型寫出的結論常比作者更有見地、更尖銳，或者乾脆不表態。於是在品味之上加了思考層，並分成四種模式，讓不需要思考的修改不必多繞一圈。
 - **反覆測試與修正**：每一輪都由子代理分別扮演寫手、模擬作者與評審，評審依「位置 → 觀察 → 原因 → 建議」寫下評語。過程中最穩定的一個規律是**每一次修正都會過頭**：要求表態，連不該表態的讀物心得也冒出「我認為」；整併時刪掉具體的反例，被刪掉的錯誤便原樣回來。
+- **作者親改範文**：驗證時評審最常說「內容是作者的，手還不是作者的」。於是讓模型照公開版寫六段不同文體的中性範文，作者直接動手改，改定的版本收進公開版當校準範文，前後的差距歸納成通則。差距多在品味：評論缺乏力道、像幾段摘要縫在一起，結尾沒有回答題目。補了力道之後，下一輪又把實在的正面證據一起丟了，於是再補一條「力道不等於不讓步」。
 
 逐版的改動見 [CHANGELOG.md](CHANGELOG.md)。
 
