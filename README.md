@@ -2,12 +2,13 @@
 
 > **English summary.** Two Claude Code skills for Traditional Chinese writing. `measured-prose` is a ready-to-use skill for evidence-driven academic and essay prose. `writing-skill-builder` guides an AI agent to build a personal writing skill from a user's own essays, then keep correcting it from the user's edits. Both share one design: a **thinking** layer (what to argue and how strongly, confirmed with the user through multiple-choice questions and a "thinking map" before drafting), a **taste** layer (sentence rhythm, register, stance), and a **calibration** layer (checking rhythm against real samples), combined into four modes. In a blind comparison of five tasks, ten model judges all preferred drafts written in the thinking mode over direct drafts (mean 7.0 vs 4.1 out of 10), with the caveats listed below.
 
-這個 repo 收錄兩份 Claude Code skill，兩份的目的都是讓 AI 寫出有邏輯、有證據意識、不帶 AI 腔的繁體中文。
+這個 repo 收錄三份 Claude Code skill。前兩份的目的是讓 AI 寫出有邏輯、有證據意識、不帶 AI 腔的繁體中文；第三份把其中的思考層單獨抽出來，做成寫作之前的辯論。
 
 | | 適合誰 | 位置 |
 |---|---|---|
 | **路線 A：直接用** | 想要一套現成的、有分寸的論證文筆：報告、書評、討論題、評論、隨筆 | [`skills/measured-prose/`](skills/measured-prose/) |
 | **路線 B：自己搭** | 手上有自己的文章，想讓 AI 照**自己的**思考與文筆寫 | [`skills/writing-skill-builder/`](skills/writing-skill-builder/) |
+| **辯論** | 寫文章或做決定之前，想讓 agent 從幾個不同的視角和你把一個想法辯清楚，或讓幾個 agent 互相辯出答案 | [`skills/measured-debate/`](skills/measured-debate/) |
 
 ## 安裝
 
@@ -33,9 +34,14 @@ cp -R skills/measured-prose ~/.claude/skills/
 cp -R skills/writing-skill-builder ~/.claude/skills/
 ```
 
+```bash
+cp -R skills/measured-debate ~/.claude/skills/
+```
+
 裝好之後，在 Claude Code 裡直接說：
 - 路線 A：「用有分寸的文筆寫」「先想清楚再寫」「幫我潤一下」。
 - 路線 B：「幫我做一份我的寫作 skill」。skill 建好之後，說「把我改的記進去」就能繼續校正。
+- 辯論：「跟我辯一下這個想法」「這個計畫撐得住嗎」。想照自己的檢查重點辯，複製 `references/profile.example.md` 為 `profile.md` 並改寫。
 
 不用 Claude Code 的話，把整個 [`skills/writing-skill-builder/`](skills/writing-skill-builder/) 資料夾交給你的 agent，請它從 `SKILL.md` 讀起；指引、範本與測試腳本都在裡面。
 
@@ -46,6 +52,12 @@ cp -R skills/writing-skill-builder ~/.claude/skills/
 - **急著用**：先裝路線 A 過渡，之後再用 builder 的「校正」流程，把它慢慢改成你自己的。
 
 **適用範圍**：以中文寫作為主，各種文體都可以。路線 B 的思考層以論證文為例，寫小說、散文的作者要依指引換成自己的動作；其他語言還沒驗證過。
+
+## 辯論：measured-debate
+
+寫作 skill 的盲評裡，思考生成勝過直接生成的差距幾乎都在思考，所以把思考層裡「檢查」的那一半抽出來，做成一份只辯不寫的 skill。它從五個視角看一個想法：問題與落點、證據與推論、位置（站在誰的位置、漏了誰）、框架與斷裂、範圍（特定立場下的推論有沒有被說成普遍），再整合成一句總評與依影響排序的幾點，每點提出一個修正後的主張。
+
+它像一個辯論的對手，只辯想法、不改文字。你反駁時，它只讓被駁倒的那部分；你只是重申，它就守住，並說出什麼證據會讓它改。辯完交一份很短的辯後定案，寫明定下來的主張、還在分歧的地方與只有你能決定的問題，再交給寫作 skill 排骨架、寫成文章。它的重點不是多挑問題。每個視角都附「為反對而反對」的反例，檢查過沒問題就寫「不改」與理由，衝突的意見攤開而不平均。預設一對一，不開子代理；想讓幾個 agent 自己辯出答案時，可以開辯論小組：一個守原主張，三個當反方，開之前會先說明開幾個。它不是你的代言人：你沒想到、聽了也未必同意的角度，只要經得起檢驗就會提。視角是通用的，設定檔只寫你每次一定要它看什麼、你自己已經會問什麼，讓它往你不常去的地方推；`profile.example.md` 是一位作者的範例。
 
 ## 設計
 
